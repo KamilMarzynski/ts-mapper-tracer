@@ -2,9 +2,8 @@ import type { Node } from 'ts-morph';
 
 // --- Confidence & Output ---
 
-export const CONFIDENCE_ORDER: readonly ConfidenceLevel[] = ['direct', 'computed', 'conditional', 'opaque'] as const;
-
 export type ConfidenceLevel = 'direct' | 'computed' | 'conditional' | 'opaque';
+export const CONFIDENCE_ORDER: readonly ConfidenceLevel[] = ['direct', 'computed', 'conditional', 'opaque'] as const;
 export type ConfidenceThreshold = ConfidenceLevel | 'all';
 export type OutputFormat = 'graph' | 'documentation' | 'metadata';
 export type TransformationType = 'direct' | 'enum' | 'computed' | 'conditional' | 'format';
@@ -99,6 +98,7 @@ export interface DocumentedMapping {
     path: string;
     type: string;
     confidence: ConfidenceLevel;
+    /** Human-readable description (e.g. "string template formatting") — intentionally string, not TransformationType */
     transformation: string;
   }[];
   mapperMethod: string;
@@ -134,10 +134,10 @@ export interface WriteSite {
 
 export interface AnalysisContext {
   bindings: BindingTracker;
-  sourceTypes: Set<string>;
-  targetTypes: Set<string>;
+  sourceTypes: ReadonlySet<string>;
+  targetTypes: ReadonlySet<string>;
   resolveSubExpression(node: Node): FieldPath | null;
-  discoveredMappers: Set<string>;
+  discoveredMappers: ReadonlySet<string>;
 }
 
 export interface BindingTracker {
