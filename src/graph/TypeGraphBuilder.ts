@@ -1,4 +1,4 @@
-import { ClassDeclaration, Type, PropertyDeclaration, PropertySignature, Symbol as TsMorphSymbol } from 'ts-morph';
+import { ClassDeclaration, Type, PropertyDeclaration, PropertySignature } from 'ts-morph';
 import type { FieldPath } from '../types/index.js';
 
 export interface TypeNode {
