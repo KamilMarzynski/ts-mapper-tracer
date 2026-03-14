@@ -21,18 +21,17 @@ export interface DiscoveryResult {
 }
 
 export class MapperDiscovery {
-  private typeGraphBuilder = new TypeGraphBuilder();
-
   public discover(
     sourceFiles: SourceFile[],
     fromClass: ClassDeclaration,
     toClass: ClassDeclaration
   ): DiscoveryResult {
     const diagnostics: Diagnostic[] = [];
+    const typeGraphBuilder = new TypeGraphBuilder();
 
     // Build type graphs for both from and to classes
-    const fromTypeGraph = this.typeGraphBuilder.build(fromClass);
-    const toTypeGraph = new TypeGraphBuilder().build(toClass);
+    const fromTypeGraph = typeGraphBuilder.build(fromClass);
+    const toTypeGraph = typeGraphBuilder.build(toClass);
 
     const fromTypes = new Set(fromTypeGraph.keys());
     const toTypes = new Set(toTypeGraph.keys());
