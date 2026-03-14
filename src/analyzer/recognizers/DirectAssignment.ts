@@ -17,7 +17,7 @@ export class DirectAssignmentRecognizer implements Recognizer {
     const sourcePath = resolveExpressionToSourcePath(
       expr,
       context.bindings as BindingTrackerImpl,
-      context.sourceTypes as Set<string>
+      context.sourceTypes
     );
 
     if (!sourcePath) return null;

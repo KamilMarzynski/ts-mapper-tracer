@@ -17,7 +17,7 @@ export function extractPropertyAccessChain(node: Node): string | null {
 export function resolveExpressionToSourcePath(
   node: Node,
   bindings: BindingTrackerImpl,
-  sourceTypes: Set<string>
+  sourceTypes: ReadonlySet<string>
 ): string | null {
   const chain = extractPropertyAccessChain(node);
   if (!chain) return null;
@@ -72,7 +72,7 @@ export function createEdge(params: {
       path: sourcePropPath,
       fullPath: params.sourcePath,
       type: params.sourceType,
-      isLeaf: !params.collectionKind, // non-leaf when it's a collection
+      isLeaf: !params.collectionKind, // true for scalars; false for array/map (whole collection assigned)
       collectionKind: params.collectionKind,
     },
     target: {
@@ -82,7 +82,7 @@ export function createEdge(params: {
         ? `${params.targetClassName}.${params.targetField}`
         : params.targetField,
       type: params.targetType,
-      isLeaf: !params.collectionKind,
+      isLeaf: !params.collectionKind, // same semantics as source
       collectionKind: params.collectionKind,
     },
     confidence: params.confidence,
