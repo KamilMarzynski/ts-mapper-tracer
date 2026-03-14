@@ -14,6 +14,8 @@ export class UnresolvedRecognizer implements Recognizer {
     const sourceAccesses: string[] = [];
     const visited = new Set<string>();
 
+    // Include expr itself (in case it's a top-level PAE like `source.prop`) plus all PAE descendants.
+    // resolveExpressionToSourcePath handles non-PAE nodes gracefully (returns null).
     for (const node of [expr, ...expr.getDescendantsOfKind(212 /* PropertyAccessExpression */)]) {
       const sourcePath = resolveExpressionToSourcePath(node, bindings, context.sourceTypes);
       if (sourcePath && !visited.has(sourcePath)) {

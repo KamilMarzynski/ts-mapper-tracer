@@ -1,4 +1,4 @@
-import { Node, MethodDeclaration } from 'ts-morph';
+import { Node } from 'ts-morph';
 import type { Recognizer, WriteSite, AnalysisContext, MappingEdge } from '../../types/index.js';
 import { resolveExpressionToSourcePath, createEdge, unwrapAwait } from './Recognizer.js';
 import type { BindingTrackerImpl } from '../BindingTracker.js';
