@@ -53,7 +53,10 @@ export class AstAnalyzer {
     this.markConditionalEdges(edges, writeSites, body);
 
     // Fill in method/class info on edges
-    const className = method.getParent()?.getName?.() ?? '';
+    const parent = method.getParent();
+    const className = (Node.isClassDeclaration(parent) || Node.isClassExpression(parent))
+      ? (parent.getName() ?? '')
+      : '';
     const methodName = method.getName();
     const filePath = method.getSourceFile().getFilePath();
     const line = method.getStartLineNumber();
