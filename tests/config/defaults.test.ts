@@ -10,7 +10,9 @@ describe('resolveConfig', () => {
     });
 
     expect(result.fromName).toBe('Project');
+    expect(result.fromFile).toBeUndefined();
     expect(result.toName).toBe('SubsidyDTO');
+    expect(result.toFile).toBeUndefined();
     expect(result.discovery).toBe('crawl');
     expect(result.maxDepth).toBe(Infinity);
     expect(result.confidenceThreshold).toBe('all');
