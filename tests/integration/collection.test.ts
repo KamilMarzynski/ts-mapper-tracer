@@ -17,5 +17,9 @@ describe('collection mapper integration', () => {
     const itemsEdge = result.edges.find(e => e.target.path === 'mappedItems');
     expect(itemsEdge).toBeDefined();
     expect(itemsEdge!.source.fullPath).toContain('items');
+
+    // tags is declared on Source but never mapped — it should appear as unmapped
+    const unmappedTags = result.unmappedSourceFields.find(f => f.path === 'tags' || f.fullPath.includes('tags'));
+    expect(unmappedTags).toBeDefined();
   });
 });

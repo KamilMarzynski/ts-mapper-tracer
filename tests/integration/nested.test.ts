@@ -16,16 +16,18 @@ describe('nested mapper integration', () => {
 
     // BuildingMapper.mapBuildingToFlat is discovered because Building is part of
     // the Project type graph and it returns FlatDTO
-    expect(result.edges.length).toBeGreaterThanOrEqual(1);
+    // Expect at least 4 edges: buildingName, city, zip, yearBuilt via BuildingMapper
+    expect(result.edges.length).toBeGreaterThanOrEqual(4);
 
     // city edge is produced by BuildingMapper traversing building.address.city
     const cityEdge = result.edges.find(e => e.target.path === 'city');
     expect(cityEdge).toBeDefined();
-    expect(cityEdge!.source.fullPath).toContain('city');
+    expect(cityEdge!.source.fullPath).toBe('Building.address.city');
 
     // yearBuilt edge is also produced via BuildingMapper delegation
     const yearEdge = result.edges.find(e => e.target.path === 'yearBuilt');
     expect(yearEdge).toBeDefined();
+    expect(yearEdge!.source.fullPath).toBe('Building.yearBuilt');
 
     // All discovered edges go through BuildingMapper
     const throughClasses = result.edges.flatMap(e => e.through?.map(t => t.className) ?? []);
