@@ -1,6 +1,4 @@
-import {
-  Node, SyntaxKind, PropertyAccessExpression, ElementAccessExpression
-} from 'ts-morph';
+import { Node } from 'ts-morph';
 import type { FieldPath, MapperReference, MappingEdge, ConfidenceLevel, TransformationType, ConditionalBranch } from '../../types/index.js';
 import type { BindingTrackerImpl } from '../BindingTracker.js';
 
