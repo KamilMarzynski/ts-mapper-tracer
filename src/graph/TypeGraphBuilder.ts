@@ -16,12 +16,10 @@ export interface TypeNodeField {
 }
 
 export class TypeGraphBuilder {
-  private visited = new Set<string>();
-
   public build(classDecl: ClassDeclaration): Map<string, TypeNode> {
-    this.visited.clear();
     const graph = new Map<string, TypeNode>();
-    this.extractTypeNode(classDecl, graph);
+    const visited = new Set<string>();
+    this.extractTypeNode(classDecl, graph, visited);
     return graph;
   }
 
@@ -54,18 +52,26 @@ export class TypeGraphBuilder {
       const pathSuffix = field.collectionKind === 'array' ? '[]' : field.collectionKind === 'map' ? '{}' : '';
       const pathWithCollection = currentPath + pathSuffix;
 
-      result.push(field.fieldPath);
-
-      if (!field.isLeaf && field.elementClassName) {
+      if (field.isLeaf) {
+        // Build root-relative FieldPath (e.g. Source.address.city, not Address.city)
+        result.push({
+          className: rootClassName,
+          path: currentPath,
+          fullPath: `${rootClassName}.${currentPath}`,
+          type: field.type,
+          isLeaf: true,
+          collectionKind: field.collectionKind,
+        });
+      } else if (field.elementClassName) {
         this.collectLeafPaths(graph, field.elementClassName, pathWithCollection, rootClassName, result, visited);
       }
     }
   }
 
-  private extractTypeNode(classDecl: ClassDeclaration, graph: Map<string, TypeNode>): void {
+  private extractTypeNode(classDecl: ClassDeclaration, graph: Map<string, TypeNode>, visited: Set<string>): void {
     const className = classDecl.getName();
-    if (!className || this.visited.has(className)) return;
-    this.visited.add(className);
+    if (!className || visited.has(className)) return;
+    visited.add(className);
 
     const fields = new Map<string, TypeNodeField>();
 
@@ -82,7 +88,7 @@ export class TypeGraphBuilder {
       if (field.elementClassName) {
         const nestedClass = this.findClassDeclarationForType(classDecl, field.elementClassName);
         if (nestedClass) {
-          this.extractTypeNode(nestedClass, graph);
+          this.extractTypeNode(nestedClass, graph, visited);
         }
       }
     }
