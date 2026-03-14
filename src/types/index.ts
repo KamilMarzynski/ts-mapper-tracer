@@ -140,6 +140,7 @@ export interface AnalysisContext {
   discoveredMappers: ReadonlySet<string>;
 }
 
+/** Minimal interface for DI. Cast to BindingTrackerImpl to access resolvePropertyAccess/clone. */
 export interface BindingTracker {
   resolve(identifier: string): string | null;
   addBinding(identifier: string, resolvedPath: string): void;
