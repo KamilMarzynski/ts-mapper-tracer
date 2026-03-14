@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeAll } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { ProgramLoader } from '../../src/loader/ProgramLoader.js';
 import path from 'path';
 
@@ -55,5 +55,19 @@ describe('ProgramLoader', () => {
     const result2 = loader.load({ tsconfig, fromName: 'Source', toName: 'Target', discovery: 'crawl' });
 
     expect(result1.project).toBe(result2.project);
+  });
+
+  test('glob discovery filters files by pattern', () => {
+    const result = loader.load({
+      tsconfig: path.join(FIXTURE_PATH, 'tsconfig.json'),
+      fromName: 'Source',
+      toName: 'Target',
+      discovery: { include: ['src/models/*.ts'] },
+    });
+
+    const filePaths = result.sourceFiles.map(sf => sf.getBaseName());
+    expect(filePaths).toContain('Source.ts');
+    expect(filePaths).toContain('Target.ts');
+    expect(filePaths).not.toContain('SimpleMapper.ts');
   });
 });

@@ -1,3 +1,4 @@
+import path from 'path';
 import { Project, SourceFile, ClassDeclaration } from 'ts-morph';
 import type { Diagnostic } from '../types/index.js';
 
@@ -35,6 +36,14 @@ export class ProgramLoader {
       return { project, sourceFiles: [], fromClass: null!, toClass: null!, diagnostics };
     }
 
+    if (!options.fromFile && this.countClasses(project, options.fromName) > 1) {
+      diagnostics.push({
+        level: 'warning',
+        code: 'AMBIGUOUS_CLASS',
+        message: `Multiple classes named "${options.fromName}" found; using first match. Use "from: { name, file }" to disambiguate.`,
+      });
+    }
+
     const toClass = this.findClass(project, options.toName, options.toFile);
     if (!toClass) {
       diagnostics.push({
@@ -47,7 +56,7 @@ export class ProgramLoader {
 
     const sourceFiles = options.discovery === 'crawl'
       ? this.crawlFromEntryPoints(project, fromClass, toClass)
-      : this.filterByGlobs(project, options.discovery.include);
+      : this.filterByGlobs(project, options.discovery.include, options.tsconfig);
 
     return { project, sourceFiles, fromClass, toClass, diagnostics };
   }
@@ -58,7 +67,7 @@ export class ProgramLoader {
   }
 
   public dispose(tsconfig: string): void {
-    this.projectCache.delete(tsconfig);
+    this.projectCache.delete(path.resolve(tsconfig));
   }
 
   public disposeAll(): void {
@@ -66,10 +75,11 @@ export class ProgramLoader {
   }
 
   private getOrCreateProject(tsconfig: string): Project {
-    let project = this.projectCache.get(tsconfig);
+    const resolved = path.resolve(tsconfig);
+    let project = this.projectCache.get(resolved);
     if (!project) {
-      project = new Project({ tsConfigFilePath: tsconfig });
-      this.projectCache.set(tsconfig, project);
+      project = new Project({ tsConfigFilePath: resolved });
+      this.projectCache.set(resolved, project);
     }
     return project;
   }
@@ -140,16 +150,29 @@ export class ProgramLoader {
     return project.getSourceFiles().filter(sf => visited.has(sf.getFilePath()));
   }
 
-  private filterByGlobs(project: Project, patterns: string[]): SourceFile[] {
+  private filterByGlobs(project: Project, patterns: string[], tsconfigPath: string): SourceFile[] {
+    const projectRoot = path.dirname(path.resolve(tsconfigPath));
     return project.getSourceFiles().filter(sf => {
-      const filePath = sf.getFilePath();
-      return patterns.some(pattern => {
-        // Simple glob matching — convert to regex
-        const regex = new RegExp(
-          '^' + pattern.replace(/\*\*/g, '.*').replace(/\*/g, '[^/]*') + '$'
-        );
-        return regex.test(filePath);
-      });
+      const relPath = path.relative(projectRoot, sf.getFilePath()).replace(/\\/g, '/');
+      return patterns.some(pattern => this.matchGlob(pattern, relPath));
     });
+  }
+
+  private matchGlob(pattern: string, filePath: string): boolean {
+    const regexStr = '^' + pattern
+      .replace(/\./g, '\\.') // escape dots
+      .replace(/\*\*/g, '\u0000') // placeholder for **
+      .replace(/\*/g, '[^/]*') // single * = any segment chars
+      .replace(/\u0000/g, '.*') // ** = any path segments
+      + '$';
+    return new RegExp(regexStr).test(filePath);
+  }
+
+  private countClasses(project: Project, name: string): number {
+    let count = 0;
+    for (const sourceFile of project.getSourceFiles()) {
+      if (sourceFile.getClass(name)) count++;
+    }
+    return count;
   }
 }
