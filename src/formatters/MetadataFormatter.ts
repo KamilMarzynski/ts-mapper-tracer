@@ -1,7 +1,7 @@
-import type { MappingGraph, MappingMetadata } from '../types/index.js';
+import type { MappingGraph, MappingMetadata, MetadataFieldMapping } from '../types/index.js';
 
 export function formatMetadata(graph: MappingGraph): MappingMetadata {
-  const fields: Record<string, { references: { sourceClass: string; sourceProperty: string; confidence: import('../types/index.js').ConfidenceLevel }[] }> = {};
+  const fields: Record<string, MetadataFieldMapping> = {};
 
   for (const edge of graph.edges) {
     const targetField = edge.target.path;

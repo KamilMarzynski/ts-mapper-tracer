@@ -24,6 +24,11 @@ function buildCacheKey(config: TraceMappingConfig): string | null {
 
 const resultCache = new Map<string, MappingGraph>();
 
+/** Clears the in-memory result cache. Useful in tests or long-running processes. */
+export function clearResultCache(): void {
+  resultCache.clear();
+}
+
 export async function traceMapping(
   config: TraceMappingConfig,
   loader?: ProgramLoader
@@ -94,7 +99,7 @@ export async function traceMapping(
   // Build graph
   const typeGraphBuilderInstance = new TypeGraphBuilder();
   const sourceLeafPaths = typeGraphBuilderInstance.getLeafPaths(fromTypeGraph, resolved.fromName);
-  const targetLeafPaths = new TypeGraphBuilder().getLeafPaths(toTypeGraph, resolved.toName);
+  const targetLeafPaths = typeGraphBuilderInstance.getLeafPaths(toTypeGraph, resolved.toName);
 
   const graph = graphBuilder.build(
     resolved.confidenceThreshold,

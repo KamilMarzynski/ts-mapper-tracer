@@ -43,7 +43,7 @@ export class AstAnalyzer {
     const context = this.createContext(bindings);
 
     for (const writeSite of writeSites) {
-      const matched = this.matchWriteSite(writeSite, context, method);
+      const matched = this.matchWriteSite(writeSite, context);
       edges.push(...matched);
     }
 
@@ -224,8 +224,7 @@ export class AstAnalyzer {
 
   private matchWriteSite(
     writeSite: WriteSite,
-    context: AnalysisContext,
-    method: MethodDeclaration
+    context: AnalysisContext
   ): MappingEdge[] {
     for (const recognizer of this.recognizers) {
       const result = recognizer.tryMatch(writeSite, context);
@@ -255,7 +254,8 @@ export class AstAnalyzer {
       const writeSitesForField = writeSites.filter(ws => ws.targetField === targetField);
       const inIfBranches = writeSitesForField.some(ws => {
         let parent = ws.expression.getParent();
-        while (parent) {
+        // Walk up but stop at the method body to avoid false positives from outer scopes
+        while (parent && parent !== body) {
           if (parent.getKind() === SyntaxKind.IfStatement) return true;
           parent = parent.getParent();
         }
