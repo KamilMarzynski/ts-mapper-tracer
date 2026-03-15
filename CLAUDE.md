@@ -1,4 +1,17 @@
 
+## Version Control
+
+This project uses **semantic versioning** (semver: MAJOR.MINOR.PATCH).
+
+- Current version: see `package.json`
+- Every release is tagged: `git tag v<version>`
+- **All feature work must be done on a branch** — never commit directly to `main`
+- Branch naming: `feature/<short-description>`, `fix/<short-description>`, `chore/<short-description>`
+- Merge to `main` via PR (or reviewed merge); tag releases from `main`
+- Bump `package.json` version before tagging a release
+
+---
+
 Default to using Bun instead of Node.js.
 
 - Use `bun <file>` instead of `node <file>` or `ts-node <file>`
